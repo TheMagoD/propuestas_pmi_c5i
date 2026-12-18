@@ -1,0 +1,5 @@
+# Los scripts y configuraciones del servidor (Linux) siempre con saltos de
+# línea LF, aunque se editen o clonen en Windows: con CRLF, bash falla con
+# "\r: command not found" y systemd/nginx leen basura al final de cada línea.
+*.sh text eol=lf
+deploy/* text eol=lf

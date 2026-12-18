@@ -1,0 +1,210 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/* Paleta neutra y minimalista. Nunca colores literales en los componentes:
+   se usan estos tokens. */
+@theme {
+  --color-bg: #fafafa;
+  --color-bg-panel: #ffffff;
+  --color-bg-panel-alt: #f5f5f5;
+  --color-border: #e5e5e5;
+
+  --color-text: #171717;
+  --color-text-dim: #737373;
+
+  --color-accent: #171717;
+
+  /* Guinda institucional: acento del vidrio, menú y marcadores especiales. */
+  --color-guinda: #9f2241;
+  --color-guinda-strong: #691c32;
+  --color-guinda-soft: #c94a6a;
+  --color-accent-strong: #000000;
+  --color-accent-soft: #f5f5f5;
+
+  --color-excel: #171717;
+  --color-excel-strong: #000000;
+
+  --color-ok: #16a34a;
+  --color-info: #2563eb;
+  --color-warning: #d97706;
+  --color-warning-strong: #92400e;
+  --color-alerta: #ea580c;
+  --color-danger: #dc2626;
+  --color-danger-strong: #991b1b;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+/* ---------- Vidrio líquido ----------
+   Superficie translúcida con desenfoque, brillo especular en el borde
+   superior y sombra suave. Funciona sobre el mapa o sobre el fondo de la app. */
+@layer components {
+  .vidrio {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.48));
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+      inset 0 0 0 0.5px rgba(0, 0, 0, 0.04),
+      0 10px 36px -6px rgba(15, 23, 42, 0.18),
+      0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+  /* Reflejo: una luz difusa en la esquina superior que da el aspecto curvo. */
+  .vidrio::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 60% at 0% 0%, rgba(255, 255, 255, 0.65), transparent 55%),
+      radial-gradient(80% 40% at 100% 100%, rgba(255, 255, 255, 0.25), transparent 60%);
+  }
+  /* Elemento activo dentro del vidrio: una "gota" más opaca y en relieve. */
+  .vidrio-activo {
+    /* Vidrio teñido guinda → rosa (la paleta institucional). */
+    background: linear-gradient(135deg, rgba(159, 34, 65, 0.2), rgba(201, 74, 106, 0.14));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.75),
+      inset 0 0 0 1px rgba(159, 34, 65, 0.2),
+      0 4px 14px -4px rgba(105, 28, 50, 0.32),
+      0 1px 2px rgba(105, 28, 50, 0.12);
+  }
+  /* Sin desenfoque disponible (o el usuario pide menos transparencia): panel opaco. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .vidrio { background: rgba(255, 255, 255, 0.96); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .vidrio { background: rgba(255, 255, 255, 0.97); }
+  }
+
+  /* Fondo de la app: manchas de color muy suaves para que el vidrio se lea
+     también en las páginas que no son el mapa. */
+  .fondo-app {
+    background:
+      radial-gradient(40rem 30rem at 0% 0%, rgba(56, 189, 248, 0.16), transparent 60%),
+      radial-gradient(36rem 28rem at 100% 10%, rgba(244, 114, 182, 0.12), transparent 60%),
+      radial-gradient(44rem 32rem at 50% 100%, rgba(45, 212, 191, 0.12), transparent 60%),
+      var(--color-bg);
+  }
+}
+
+/* Dentro del vidrio, los campos y botones blancos (bg-bg-panel / bg-bg-panel-alt)
+   pasan a un vidrio rosado translúcido. Fuera de la capa a propósito: así
+   gana sobre las utilidades de Tailwind solo dentro de los paneles. */
+.vidrio .bg-bg-panel,
+.vidrio .bg-bg-panel-alt {
+  background-color: rgba(253, 236, 241, 0.55);
+}
+.vidrio .border-border {
+  border-color: rgba(159, 34, 65, 0.16);
+}
+.vidrio .hover\:bg-bg-panel-alt:hover {
+  background-color: rgba(159, 34, 65, 0.09);
+}
+
+/* Scroll dentro de los paneles de vidrio: barra delgada y redondeada que no
+   llega a las esquinas, para que el panel conserve su borde redondo completo. */
+.scroll-vidrio::-webkit-scrollbar { width: 10px; }
+.scroll-vidrio::-webkit-scrollbar-track { background: transparent; margin: 6px 0 16px; }
+.scroll-vidrio::-webkit-scrollbar-thumb {
+  background-color: rgba(159, 34, 65, 0.25);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+.scroll-vidrio::-webkit-scrollbar-thumb:hover { background-color: rgba(159, 34, 65, 0.45); }
+.scroll-vidrio::-webkit-scrollbar-corner { background: transparent; }
+@supports not selector(::-webkit-scrollbar) {
+  .scroll-vidrio { scrollbar-width: thin; scrollbar-color: rgba(159, 34, 65, 0.35) transparent; }
+}
+
+/* ---------- Mapa ---------- */
+/* Los controles de Leaflet quedan debajo de los paneles flotantes del mapa. */
+.leaflet-container { font-family: var(--font-sans); }
+.leaflet-top, .leaflet-bottom { z-index: 400; }
+.leaflet-popup-content-wrapper {
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  font-size: 0.82rem;
+}
+.leaflet-popup-content { margin: 0.7rem 0.85rem; line-height: 1.4; }
+
+/* Marcadores dibujados con CSS (sin imágenes externas). */
+.marcador-pmi {
+  width: 20px; height: 20px; border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1.5px solid #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+}
+.marcador-pmi.resaltado { border-color: #422006; box-shadow: 0 0 0 1.5px #fff, 0 1px 4px rgba(0,0,0,0.5); }
+.marcador-propuesta {
+  width: 22px; height: 22px; border-radius: 999px 999px 999px 0;
+  transform: rotate(-45deg);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+.marcador-propuesta.seleccionada { outline: 3px solid rgba(23,23,23,0.3); outline-offset: 2px; }
+.marcador-propuesta.arrastrable { cursor: grab; }
+/* Posición anterior: el mismo pin que una propuesta, pero vacío y punteado. */
+.marcador-fantasma {
+  width: 22px; height: 22px; border-radius: 999px 999px 999px 0;
+  transform: rotate(-45deg);
+  border: 2px dashed var(--color-guinda);
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.8);
+}
+.leaflet-tooltip.tooltip-fantasma {
+  border: 1px dashed var(--color-guinda);
+  color: var(--color-guinda-strong);
+  font-weight: 600;
+}
+.marcador-vertice {
+  width: 10px; height: 10px; border-radius: 999px;
+  background: #fff; border: 2px solid var(--color-accent);
+}
+.cursor-crosshair .leaflet-container { cursor: crosshair; }
+
+/* Destino al que se llevó al usuario (buscar / "ver en mapa"): aros que laten. */
+.marca-destino { pointer-events: none; }
+.marca-destino-aro,
+.marca-destino-onda {
+  position: absolute; inset: 0; margin: auto;
+  border-radius: 999px;
+}
+.marca-destino-aro {
+  width: 40px; height: 40px;
+  border: 3px solid var(--color-guinda);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), inset 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+.marca-destino-onda {
+  width: 40px; height: 40px;
+  background: color-mix(in srgb, var(--color-guinda) 35%, transparent);
+  animation: marca-destino-latido 1.6s ease-out infinite;
+}
+.marca-destino-onda-2 { animation-delay: 0.8s; }
+@keyframes marca-destino-latido {
+  from { transform: scale(0.6); opacity: 0.9; }
+  to { transform: scale(2.2); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marca-destino-onda { animation: none; opacity: 0.4; }
+}
+.leaflet-tooltip.tooltip-destino {
+  border: 1.5px solid var(--color-guinda);
+  color: var(--color-guinda-strong);
+  font-weight: 600;
+  text-align: center;
+}

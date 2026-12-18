@@ -1,0 +1,46 @@
+{
+  "name": "rutaspmi-backend",
+  "version": "1.0.0",
+  "description": "API - Propuestas de PMI, C5i Oaxaca",
+  "private": true,
+  "main": "src/server.ts",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "db:check": "tsx src/scripts/checkDb.ts",
+    "seed:municipios": "tsx src/scripts/seedMunicipios.ts",
+    "municipios:recalcular": "tsx src/scripts/recalcularMunicipios.ts"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@tmcw/togeojson": "^7.1.2",
+    "@turf/boolean-point-in-polygon": "^7.2.0",
+    "@turf/distance": "^7.2.0",
+    "@turf/length": "^7.2.0",
+    "@xmldom/xmldom": "^0.9.8",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.6.2",
+    "express-validator": "^7.3.2",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "jszip": "^3.10.1",
+    "multer": "^2.0.2",
+    "pg": "^8.23.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/geojson": "^7946.0.16",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.0.0",
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.12",
+    "typescript": "^5.9.0"
+  }
+}

@@ -1,0 +1,50 @@
+# Backend de Propuestas de PMI (rutaspmi).
+#
+# No se copia a mano: `deploy/instalar.sh` lo instala sustituyendo
+# __USUARIO__ y __REPO__ por el usuario y la ruta reales del servidor.
+#
+# Ver qué está haciendo:   sudo journalctl -u rutaspmi-backend -f
+
+[Unit]
+Description=Propuestas de PMI - backend (API)
+# La base corre en el mismo equipo: sin ella el backend arranca pero no sirve.
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USUARIO__
+Group=__USUARIO__
+
+# IMPORTANTE: dotenv lee el `.env` del directorio de trabajo. Si esto no
+# apunta a `backend/`, el arranque falla con "Falta la variable de entorno
+# requerida: DB_HOST" aunque el archivo exista.
+WorkingDirectory=__REPO__/backend
+
+# El binario de tsx por su ruta y no `pnpm start`: systemd no hereda el PATH
+# de la sesión, así que `pnpm` no se encontraría.
+ExecStart=__REPO__/backend/node_modules/.bin/tsx src/server.ts
+
+# Gana sobre el .env: el servicio es de producción aunque el .env diga otra cosa.
+Environment=NODE_ENV=production
+
+# Si el proceso muere, systemd lo levanta; si se cae 5 veces en 2 minutos,
+# se rinde y queda en `failed`, visible en `systemctl status`.
+Restart=always
+RestartSec=5
+StartLimitBurst=5
+StartLimitIntervalSec=120
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=rutaspmi
+
+# Endurecimiento básico. ProtectHome NO se activa: el código y el .env viven en /home.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectControlGroups=true
+
+[Install]
+WantedBy=multi-user.target
